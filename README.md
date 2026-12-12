@@ -1,0 +1,7 @@
+This is my PRESENT cipher project. It can encrypt and decrypt text, PNG images and OGG voice files. Encrypted text comes out as Base64, an encrypted image still opens as a PNG but the picture inside is scrambled, and an encrypted voice file sounds scrambled when you play it.
+
+It now has a frontend, so you do not have to use the command line menu. You upload a file or write some text, choose encrypt or decrypt, and the result is shown on the page. You can copy a text result, download any result, and put a result straight back in for the next step, for example encrypting something and then decrypting it to check it comes back.
+
+To run it, open a terminal in this project folder, compile the two Java files into a folder called out, then run the server class from that folder. After that, open localhost port 8080 in your browser. The exact commands are written at the top of the server file, so you can copy them from there. You need Java installed, and nothing else, because the server only uses what comes with Java.
+
+There is no key to type in, because the backend has its key built in, the same as the command line version. I should be honest about one thing: the cipher in the backend is a simple XOR step, not the full PRESENT cipher with its rounds and key schedule, so this is a learning project and not something to protect real secrets with. The frontend and the command line menu both use that same backend code, so a file encrypted in one can be decrypted in the other.

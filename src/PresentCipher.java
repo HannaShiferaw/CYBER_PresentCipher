@@ -129,7 +129,7 @@ public class PresentCipher {
         }
     }
 
-    private static boolean isPng(byte[] data) {
+    static boolean isPng(byte[] data) {
         return data.length >= PNG_HEADER_SIZE &&
                 data[0] == (byte) 0x89 &&
                 data[1] == (byte) 'P' &&
@@ -137,7 +137,7 @@ public class PresentCipher {
                 data[3] == (byte) 'G';
     }
 
-    private static boolean isOgg(byte[] data) {
+    static boolean isOgg(byte[] data) {
         return data.length > 4 &&
                 data[0] == (byte) 'O' &&
                 data[1] == (byte) 'g' &&
@@ -145,7 +145,7 @@ public class PresentCipher {
                 data[3] == (byte) 'S';
     }
 
-    private static byte[] encrypt(byte[] data) {
+    static byte[] encrypt(byte[] data) {
         byte[] paddedData = pad(data);
         for (int i = 0; i < paddedData.length; i += BLOCK_SIZE) {
             processBlock(paddedData, i, true);
@@ -153,7 +153,7 @@ public class PresentCipher {
         return paddedData;
     }
 
-    private static byte[] decrypt(byte[] data) {
+    static byte[] decrypt(byte[] data) {
         for (int i = 0; i < data.length; i += BLOCK_SIZE) {
             processBlock(data, i, false);
         }
@@ -183,7 +183,7 @@ public class PresentCipher {
         return unpaddedData;
     }
 
-    private static byte[] encryptImage(byte[] data) throws IOException {
+    static byte[] encryptImage(byte[] data) throws IOException {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         outputStream.write(data, 0, PNG_HEADER_SIZE); // Write PNG header
 
@@ -221,7 +221,7 @@ public class PresentCipher {
         return outputStream.toByteArray();
     }
 
-    private static byte[] decryptImage(byte[] data) throws IOException {
+    static byte[] decryptImage(byte[] data) throws IOException {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         outputStream.write(data, 0, PNG_HEADER_SIZE); // Write PNG header
 
@@ -285,7 +285,7 @@ public class PresentCipher {
         return crcBytes;
     }
 
-    private static byte[] encryptVoice(byte[] data) {
+    static byte[] encryptVoice(byte[] data) {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         try {
             outputStream.write(data, 0, OGG_HEADER_SIZE); // Preserve OGG header
@@ -306,7 +306,7 @@ public class PresentCipher {
         return outputStream.toByteArray();
 
     }
-    private static byte[] decryptVoice(byte[] data) {
+    static byte[] decryptVoice(byte[] data) {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         try {
             outputStream.write(data, 0, OGG_HEADER_SIZE); // Preserve OGG header

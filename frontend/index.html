@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRESENT Cipher</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Verdana, Geneva, sans-serif; margin: 0; background: #eef2f7; color: #243044; line-height: 1.6; }
+  header { background: #123a5f; color: #fff; padding: 28px 20px; text-align: center; }
+  header .kicker { color: #f2c14e; font-size: 12px; font-weight: bold; letter-spacing: 2px; }
+  header h1 { margin: 8px 0 4px; font-size: 28px; }
+  header p { margin: 0; color: #d7e5f2; font-size: 14px; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; }
+  .card { background: #fff; border-radius: 10px; padding: 20px; margin: 14px 0; border-top: 5px solid #123a5f; box-shadow: 0 2px 10px rgba(18,58,95,.08); }
+  .card.result { border-top-color: #15803d; }
+  h2 { color: #123a5f; font-size: 18px; margin: 0 0 8px; }
+  .muted { color: #64748b; font-size: 13px; }
+  .tabs, .modes { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .tabs button, .modes button { flex: 1; min-width: 110px; background: #fff; color: #123a5f; border: 2px solid #123a5f; }
+  .tabs button.active, .modes button.active { background: #123a5f; color: #fff; }
+  button { background: #123a5f; color: #fff; border: none; padding: 13px 20px; font-family: inherit; font-size: 15px; font-weight: bold; border-radius: 7px; cursor: pointer; width: 100%; margin-top: 10px; }
+  button:disabled { background: #94a3b8; cursor: wait; }
+  button.plain { background: #fff; color: #123a5f; border: 2px solid #123a5f; }
+  button.green { background: #15803d; }
+  .row { display: flex; gap: 8px; }
+  .row button { flex: 1; }
+  textarea { width: 100%; min-height: 130px; padding: 12px; font-family: inherit; font-size: 15px; border: 1px solid #cbd5e1; border-radius: 7px; resize: vertical; }
+  .drop { border: 2px dashed #123a5f; border-radius: 9px; padding: 30px 14px; text-align: center; cursor: pointer; display: block; background: #f8fafc; }
+  .drop b { color: #123a5f; font-size: 17px; }
+  .drop.drag { background: #e0ecf7; }
+  input[type=file] { display: none; }
+  .hidden { display: none !important; }
+  .error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 12px; border-radius: 7px; }
+  .ok { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; padding: 12px; border-radius: 7px; }
+  .preview { text-align: center; margin: 14px 0; }
+  .preview img { max-width: 100%; max-height: 460px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
+  .preview audio { width: 100%; }
+  footer { text-align: center; color: #64748b; font-size: 12px; padding: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">CYBER SECURITY PROJECT</div>
+  <h1>PRESENT Cipher</h1>
+  <p>Upload a file or write some text, encrypt or decrypt it, and see the result here.</p>
+</header>
+
+<main>
+  <div class="card">
+    <h2>1. What do you want to work on?</h2>
+    <div class="tabs" id="typeTabs">
+      <button type="button" data-type="text" class="active">Text</button>
+      <button type="button" data-type="image">Image (PNG)</button>
+      <button type="button" data-type="voice">Voice (OGG)</button>
+    </div>
+
+    <h2>2. Encrypt or decrypt?</h2>
+    <div class="modes" id="modeTabs">
+      <button type="button" data-mode="encrypt" class="active">Encrypt</button>
+      <button type="button" data-mode="decrypt">Decrypt</button>
+    </div>
+    <p class="muted">No key to enter. This project uses the key built into the backend, the same as the command line menu.</p>
+  </div>
+
+  <div class="card">
+    <h2>3. Add your text or file</h2>
+
+    <div id="textBox">
+      <textarea id="textInput" placeholder="Write or paste your text here. For decrypt, paste the encrypted Base64 text."></textarea>
+      <p class="muted">Or upload a text file and its contents will be used:</p>
+      <label class="drop" for="textFile"><b>Choose a text file</b><br><span class="muted">.txt file</span></label>
+      <input type="file" id="textFile" accept=".txt,text/plain">
+    </div>
+
+    <div id="fileBox" class="hidden">
+      <label class="drop" id="dropZone" for="fileInput">
+        <b id="dropTitle">Choose a PNG image</b><br>
+        <span class="muted" id="dropHint">Tap here, or drag the file onto this box</span>
+      </label>
+      <input type="file" id="fileInput" accept=".png,image/png">
+    </div>
+
+    <p id="fileInfo" class="muted" style="text-align:center">Nothing chosen yet.</p>
+    <div id="originalPreview" class="preview hidden"></div>
+
+    <button id="runButton" type="button">Encrypt</button>
+    <p id="message" class="hidden"></p>
+  </div>
+
+  <div class="card result hidden" id="resultCard">
+    <h2>Your result</h2>
+    <p id="resultInfo" class="muted"></p>
+    <div id="resultPreview" class="preview"></div>
+    <textarea id="resultText" class="hidden" readonly></textarea>
+    <div class="row">
+      <button id="copyButton" type="button" class="plain hidden">Copy result</button>
+      <button id="downloadButton" type="button" class="green">Download result</button>
+    </div>
+    <button id="againButton" type="button" class="plain">Use this result for the next step</button>
+  </div>
+</main>
+
+<footer>PRESENT Cipher frontend. The result is made by the Java backend running on your own computer.</footer>
+
+<script>
+let currentType = 'text';
+let currentMode = 'encrypt';
+let chosenFile = null;
+let resultBlob = null;
+let resultName = 'result.txt';
+let resultObjectUrl = null;
+let originalObjectUrl = null;
+
+function el(id) { return document.getElementById(id); }
+
+function showMessage(text, isError) {
+  const box = el('message');
+  box.textContent = text;
+  box.className = isError ? 'error' : 'ok';
+}
+
+function clearMessage() {
+  el('message').className = 'hidden';
+  el('message').textContent = '';
+}
+
+function updateLabels() {
+  el('runButton').textContent = currentMode === 'encrypt' ? 'Encrypt' : 'Decrypt';
+  el('textInput').placeholder = currentMode === 'encrypt'
+    ? 'Write or paste the text you want to encrypt.'
+    : 'Paste the encrypted Base64 text here.';
+  if (currentType === 'image') {
+    el('dropTitle').textContent = currentMode === 'encrypt' ? 'Choose a PNG image to encrypt' : 'Choose the encrypted PNG image';
+    el('dropHint').textContent = 'PNG image only. Tap here, or drag the file onto this box.';
+    el('fileInput').accept = '.png,image/png';
+  } else if (currentType === 'voice') {
+    el('dropTitle').textContent = currentMode === 'encrypt' ? 'Choose an OGG voice file to encrypt' : 'Choose the encrypted OGG voice file';
+    el('dropHint').textContent = 'OGG voice file only. Tap here, or drag the file onto this box.';
+    el('fileInput').accept = '.ogg,audio/ogg';
+  }
+}
+
+function setType(type) {
+  currentType = type;
+  chosenFile = null;
+  el('fileInput').value = '';
+  el('fileInfo').textContent = 'Nothing chosen yet.';
+  el('originalPreview').className = 'preview hidden';
+  el('originalPreview').innerHTML = '';
+  document.querySelectorAll('#typeTabs button').forEach(function (button) {
+    button.classList.toggle('active', button.dataset.type === type);
+  });
+  el('textBox').classList.toggle('hidden', type !== 'text');
+  el('fileBox').classList.toggle('hidden', type === 'text');
+  clearMessage();
+  updateLabels();
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('#modeTabs button').forEach(function (button) {
+    button.classList.toggle('active', button.dataset.mode === mode);
+  });
+  clearMessage();
+  updateLabels();
+}
+
+document.querySelectorAll('#typeTabs button').forEach(function (button) {
+  button.addEventListener('click', function () { setType(button.dataset.type); });
+});
+document.querySelectorAll('#modeTabs button').forEach(function (button) {
+  button.addEventListener('click', function () { setMode(button.dataset.mode); });
+});
+
+function showOriginal(file) {
+  const box = el('originalPreview');
+  box.innerHTML = '';
+  if (originalObjectUrl) URL.revokeObjectURL(originalObjectUrl);
+  originalObjectUrl = null;
+  if (!file) { box.className = 'preview hidden'; return; }
+  originalObjectUrl = URL.createObjectURL(file);
+  if (currentType === 'image') {
+    const img = document.createElement('img');
+    img.src = originalObjectUrl;
+    img.alt = 'Your uploaded image';
+    box.appendChild(img);
+  } else if (currentType === 'voice') {
+    const audio = document.createElement('audio');
+    audio.controls = true;
+    audio.src = originalObjectUrl;
+    box.appendChild(audio);
+  }
+  box.className = 'preview';
+}
+
+function chooseFile(file) {
+  if (!file) return;
+  chosenFile = file;
+  el('fileInfo').textContent = file.name + ' — ' + Math.max(1, Math.round(file.size / 1024)) + ' KB, ready.';
+  clearMessage();
+  showOriginal(file);
+}
+
+el('fileInput').addEventListener('change', function (event) {
+  chooseFile(event.target.files[0]);
+});
+
+const dropZone = el('dropZone');
+['dragenter', 'dragover'].forEach(function (name) {
+  dropZone.addEventListener(name, function (event) {
+    event.preventDefault();
+    dropZone.classList.add('drag');
+  });
+});
+['dragleave', 'drop'].forEach(function (name) {
+  dropZone.addEventListener(name, function (event) {
+    event.preventDefault();
+    dropZone.classList.remove('drag');
+  });
+});
+dropZone.addEventListener('drop', function (event) {
+  chooseFile(event.dataTransfer.files[0]);
+});
+
+el('textFile').addEventListener('change', function (event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  file.text().then(function (text) {
+    el('textInput').value = text;
+    el('fileInfo').textContent = file.name + ' loaded into the text box.';
+    clearMessage();
+  }).catch(function () {
+    showMessage('Could not read that text file.', true);
+  });
+});
+
+async function runCipher() {
+  clearMessage();
+  let body;
+  if (currentType === 'text') {
+    const text = el('textInput').value;
+    if (!text) {
+      showMessage('Write or paste some text first.', true);
+      return;
+    }
+    body = new Blob([text], { type: 'text/plain; charset=utf-8' });
+  } else {
+    if (!chosenFile) {
+      showMessage(currentType === 'image' ? 'Choose a PNG image first.' : 'Choose an OGG voice file first.', true);
+      return;
+    }
+    body = chosenFile;
+  }
+
+  const button = el('runButton');
+  button.disabled = true;
+  button.textContent = currentMode === 'encrypt' ? 'Encrypting...' : 'Decrypting...';
+
+  try {
+    const response = await fetch('/api/process?mode=' + currentMode + '&type=' + currentType, {
+      method: 'POST',
+      body: body
+    });
+
+    if (!response.ok) {
+      let message = 'Something went wrong. Check the file and try again.';
+      try {
+        const data = await response.json();
+        if (data.error) message = data.error;
+      } catch (ignored) {}
+      throw new Error(message);
+    }
+
+    resultBlob = await response.blob();
+    const disposition = response.headers.get('Content-Disposition') || '';
+    const match = disposition.match(/filename="([^"]+)"/);
+    resultName = match ? match[1] : 'result';
+    if (chosenFile && currentType !== 'text') {
+      resultName = (currentMode === 'encrypt' ? 'encrypted_' : 'decrypted_') + chosenFile.name;
+    }
+    await showResult();
+    showMessage(currentMode === 'encrypt' ? 'Done. Your encrypted result is below.' : 'Done. Your decrypted result is below.', false);
+  } catch (error) {
+    showMessage(error.message || 'Could not reach the backend. Is the Java server still running?', true);
+  } finally {
+    button.disabled = false;
+    updateLabels();
+  }
+}
+
+async function showResult() {
+  el('resultCard').classList.remove('hidden');
+  el('resultInfo').textContent = resultName + ' — ' + Math.max(1, Math.round(resultBlob.size / 1024)) + ' KB';
+  const preview = el('resultPreview');
+  preview.innerHTML = '';
+  if (resultObjectUrl) URL.revokeObjectURL(resultObjectUrl);
+  resultObjectUrl = URL.createObjectURL(resultBlob);
+
+  el('resultText').classList.add('hidden');
+  el('copyButton').classList.add('hidden');
+
+  if (currentType === 'text') {
+    el('resultText').value = await resultBlob.text();
+    el('resultText').classList.remove('hidden');
+    el('copyButton').classList.remove('hidden');
+  } else if (currentType === 'image') {
+    const img = document.createElement('img');
+    img.src = resultObjectUrl;
+    img.alt = currentMode === 'encrypt' ? 'Encrypted image result' : 'Decrypted image result';
+    preview.appendChild(img);
+    const note = document.createElement('p');
+    note.className = 'muted';
+    note.textContent = currentMode === 'encrypt'
+      ? 'The encrypted picture still opens as a PNG, but the picture inside is scrambled.'
+      : 'This is your decrypted picture.';
+    preview.appendChild(note);
+  } else {
+    const audio = document.createElement('audio');
+    audio.controls = true;
+    audio.src = resultObjectUrl;
+    preview.appendChild(audio);
+    const note = document.createElement('p');
+    note.className = 'muted';
+    note.textContent = currentMode === 'encrypt'
+      ? 'The encrypted voice file will sound scrambled if you play it.'
+      : 'Press play to hear your decrypted voice file.';
+    preview.appendChild(note);
+  }
+  el('resultCard').scrollIntoView({ behavior: 'smooth' });
+}
+
+el('runButton').addEventListener('click', runCipher);
+
+el('copyButton').addEventListener('click', function () {
+  const text = el('resultText').value;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () {
+      showMessage('Result copied.', false);
+    }).catch(function () {
+      el('resultText').select();
+      showMessage('Select the result text and copy it.', false);
+    });
+  } else {
+    el('resultText').select();
+    showMessage('Select the result text and copy it.', false);
+  }
+});
+
+el('downloadButton').addEventListener('click', function () {
+  if (!resultBlob) return;
+  const link = document.createElement('a');
+  link.href = resultObjectUrl;
+  link.download = resultName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+});
+
+el('againButton').addEventListener('click', function () {
+  if (!resultBlob) return;
+  setMode(currentMode === 'encrypt' ? 'decrypt' : 'encrypt');
+  if (currentType === 'text') {
+    el('textInput').value = el('resultText').value;
+    el('fileInfo').textContent = 'Result put into the text box, ready for the next step.';
+  } else {
+    const file = new File([resultBlob], resultName, { type: resultBlob.type });
+    chooseFile(file);
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+updateLabels();
+</script>
+</body>
+</html>
